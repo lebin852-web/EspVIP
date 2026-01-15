@@ -1,0 +1,38 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+
+local function highlightTarget(target)
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "PlayerLocator"
+    highlight.FillColor = Color3.fromRGB(255,0,0)
+    highlight.OutlineColor = Color3.fromRGB(255,100,100)
+    highlight.FillTransparency = 0.3
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = target
+    highlight.Adornee = target
+end
+
+local function trackPlayers()
+    for _,p in pairs(Players:GetPlayers()) do
+        if p ~= player then
+            task.spawn(function()
+                local char = p.Character or p.CharacterAdded:Wait()
+                highlightTarget(char)
+                
+                p.CharacterAdded:Connect(function(newChar)
+                    highlightTarget(newChar)
+                end)
+            end)
+        end
+    end
+end
+
+Players.PlayerAdded:Connect(function(p)
+    p.CharacterAdded:Connect(function(char)
+        highlightTarget(char)
+    end)
+end)
+
+trackPlayers()
